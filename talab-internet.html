@@ -216,6 +216,7 @@
   .ibanrow b{font-size:17px;letter-spacing:.5px;word-break:break-all}
   .ibanrow button{font:inherit;font-weight:800;font-size:14px;background:var(--wa);color:#04210f;border:0;border-radius:10px;padding:6px 14px;cursor:pointer}
   .fixed{background:#0f1d16;border:1px solid #1f5c38;border-radius:12px;padding:10px 14px;margin:12px 0 0;font-weight:800;font-size:15px;line-height:1.7}
+  .ferr{display:block;color:#ff6b6b;font-weight:700;font-size:13.5px;margin-top:6px}
   .onotes{color:var(--muted);font-size:14px;margin-top:12px;line-height:1.7}
   .idgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .idgrid.one{grid-template-columns:1fr}
@@ -351,6 +352,7 @@
         </div>
 
         <div id="checkBox">
+          <p class="err" id="checkErr" hidden></p>
           <button type="button" class="btn btn-wa btn-lg checkbtn" id="checkBtn">🔍 شيّك عنواني وشوف العروض</button>
           <div class="cwait" id="checkWait" hidden><div class="pbar"><i></i></div><p id="checkStep">عم نشيّك عنوانك…</p><small>بتاخد شي دقيقة، خليك عالصفحة</small></div>
           <div id="offersBox" hidden>
@@ -399,7 +401,7 @@
         </div>
 
         <label style="display:flex;flex-direction:column;gap:8px;font-weight:800;margin-bottom:16px">ملاحظة <span class="opt">اختياري</span>
-          <textarea id="f_note" placeholder="مثلاً: بدي أسرع شي، أو عندي انترنت هلق وبدي غيّر" dir="auto"></textarea>
+          <textarea id="f_note" dir="auto"></textarea>
         </label>
         <div class="hp" aria-hidden="true"><input id="f_hp" tabindex="-1" autocomplete="off"></div>
         <label class="consent"><input type="checkbox" id="f_ok"> <span>بوافق إنو تستخدموا معلوماتي وصوري بس لتشيّكوا عنواني وتخلّصوا طلبي.</span></label>
@@ -579,9 +581,17 @@
 
   // ---------- submit ----------
   function err(msg, el) {
-    $("orderErr").textContent = msg; $("orderErr").hidden = false;
-    if (el) el.classList.add("bad");
-    $("orderErr").scrollIntoView({ block: "center", behavior: "smooth" });
+    var box = !chk && needAddr() ? $("checkErr") : $("orderErr");
+    box.textContent = "⚠️ " + msg; box.hidden = false;
+    if (el) {
+      el.classList.add("bad");
+      // the message also right under the empty field, so it's seen where the page jumps
+      var f = document.createElement("small"); f.className = "ferr"; f.textContent = "⚠️ " + msg;
+      el.insertAdjacentElement("afterend", f);
+    }
+    var to = el && el.offsetParent !== null ? el : box;
+    to.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (to === el && el.focus && /INPUT|SELECT|TEXTAREA/.test(el.tagName)) setTimeout(function () { try { el.focus({ preventScroll: true }); } catch (e) {} }, 350);
   }
   function phoneOk(x) { x = x.replace(/[^\d]/g, ""); if (x.indexOf("90") === 0) x = "0" + x.slice(2); if (x[0] !== "0") x = "0" + x; return /^05\d{9}$/.test(x) ? x : ""; }
   function waFallback() {
@@ -595,7 +605,8 @@
   }
   function clearErr() {
     document.querySelectorAll("#orderForm .bad").forEach(function (e) { e.classList.remove("bad"); });
-    $("orderErr").hidden = true;
+    $("orderErr").hidden = true; $("checkErr").hidden = true;
+    document.querySelectorAll(".ferr").forEach(function (e) { e.remove(); });
   }
   function basics() {   // name + phone + address/bill; returns the phone or "" after showing the error
     if (!$("f_name").value.trim()) { err("اكتب اسمك لو سمحت.", $("f_name")); return ""; }
