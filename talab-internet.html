@@ -720,15 +720,16 @@
     // contract toggle (18 months / one year) when the server sends both
     var cons = []; all.forEach(function (o) { if (o.contract && cons.indexOf(String(o.contract)) < 0) cons.push(String(o.contract)); });
     cons.sort(function (a, b) { return b - a; });
-    var conName = function (c) { return c === "12" ? "عقد سنة" : "عقد " + c + " شهر"; };
+    var conName = function (c) { return c === "12" ? "عقد سنة" : c === "0" ? "بدون عقد" : "عقد " + c + " شهر"; };
     $("contracts").innerHTML = cons.length > 1 ? cons.map(function (c, i) {
       return '<label><input type="radio" name="con" value="' + esc(c) + '"' + (i === 0 ? " checked" : "") + '><span>' + esc(conName(c)) + '</span></label>';
     }).join("") : "";
     $("contracts").hidden = cons.length < 2;
+    $("contracts").style.gridTemplateColumns = "repeat(" + Math.max(cons.length, 2) + ",1fr)";
     $("onotes").innerHTML = (d.notes || []).map(function (n) { return "<div>" + esc(n) + "</div>"; }).join("");
     $("onotes").hidden = ROUTER_ON || isRenew() || !(d.notes || []).length;   // with ROUTER_ON the line lives in the router box
     renderOffers(all); updRouter();
-    document.querySelectorAll('input[name="con"]').forEach(function (r) { r.addEventListener("change", function () { renderOffers(all); }); });
+    document.querySelectorAll('input[name="con"]').forEach(function (r) { r.addEventListener("change", function () { renderOffers(all); updRouter(); }); });
     upd();
     $("offersBox").scrollIntoView({ block: "start", behavior: "smooth" });
   }
@@ -746,7 +747,12 @@
         '</label>';
     });
     var cm = c ? c.value : (offers[0] && offers[0].contract) || "";
-    $("fixedNote").textContent = "📌 فاتورتك ثابتة طول مدة العقد";
+    var nc = String(cm) === "0";
+    if (offers.length) {
+      $("offersMsg").textContent = nc ? "🎉 العرض على عنوانك 👇" : isRenew() ? "🔁 عروض تجديد ترك تيليكوم على عنوانك 👇" : "🎉 عروض ترك تيليكوم على عنوانك 👇";
+      $("ttLine").style.display = nc ? "none" : "";
+    }
+    $("fixedNote").textContent = nc ? "💰 هالطلب عليه أجور 1500 ليرة، بتندفع سلف." : "📌 فاتورتك ثابتة طول مدة العقد";
     $("fixedNote").hidden = !offers.length;
     if (!offers.length) h = '<p class="hint" style="margin:0">ابعت الطلب هيك، ومنشيّكلك نحنا ومنحكيك عالواتساب بأقرب وقت.</p>';
     $("offers").innerHTML = h;
@@ -758,7 +764,8 @@
     return document.querySelector('input[name="rt"]:checked').value;
   }
   function updRouter() {
-    var show = !!(ROUTER_ON && chk && !isMove() && !isCancel() && (chk.offers || []).length && chk.available !== false);
+    var cc = document.querySelector('input[name="con"]:checked');
+    var show = !!(ROUTER_ON && !(cc && cc.value === "0") && chk && !isMove() && !isCancel() && (chk.offers || []).length && chk.available !== false);
     var rn = isRenew(), fiber = !!chk && !(chk.notes || []).length;
     if (fiber && !rn) show = false;   // fiber: always with the modem, nothing to choose or say
     $("routerBox").hidden = !show; if (!show) return;
