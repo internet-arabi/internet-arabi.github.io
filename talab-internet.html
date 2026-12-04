@@ -217,6 +217,7 @@
   .ibanrow button{font:inherit;font-weight:800;font-size:14px;background:var(--wa);color:#04210f;border:0;border-radius:10px;padding:6px 14px;cursor:pointer}
   .fixed{background:#0f1d16;border:1px solid #1f5c38;border-radius:12px;padding:10px 14px;margin:12px 0 0;font-weight:800;font-size:15px;line-height:1.7}
   .ferr{display:block;color:#ff6b6b;font-weight:700;font-size:13.5px;margin-top:6px}
+  .tt{display:block;font-size:14.5px;margin:4px 0 2px;color:var(--text,#e8edf3)}
   .onotes{color:var(--muted);font-size:14px;margin-top:12px;line-height:1.7}
   .idgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .idgrid.one{grid-template-columns:1fr}
@@ -356,7 +357,7 @@
           <button type="button" class="btn btn-wa btn-lg checkbtn" id="checkBtn">🔍 شيّك عنواني وشوف العروض</button>
           <div class="cwait" id="checkWait" hidden><div class="pbar"><i></i></div><p id="checkStep">عم نشيّك عنوانك…</p><small>بتاخد شي دقيقة، خليك عالصفحة</small></div>
           <div id="offersBox" hidden>
-            <div class="ohead"><b id="offersMsg"></b><small id="offersAddr" dir="auto"></small></div>
+            <div class="ohead"><b id="offersMsg"></b><span class="tt" id="ttLine" style="display:none">📶 الخط بيكون من شركة <span style="font-weight:800;display:inline">ترك تيليكوم (Türk Telekom)</span></span><small id="offersAddr" dir="auto"></small></div>
             <div class="modes" id="contracts" hidden></div>
             <div class="offers" id="offers"></div>
             <p class="fixed" id="fixedNote" hidden></p>
@@ -630,7 +631,7 @@
     $("offersAddr").textContent = d.address ? "📍 " + d.address : "";
     $("offers").innerHTML = "";
     $("moveBox").hidden = false;
-    $("fixedNote").hidden = true;
+    $("fixedNote").hidden = true; $("ttLine").style.display = "none";
     $("moveFee").innerHTML = mv.ok && mv.fee_lines && mv.fee_lines.length ? "<b>" + esc(mv.fee_lines[0]) + "</b>" +
       mv.fee_lines.slice(1).map(function (l) { return "<div>▪️ " + esc(l) + "</div>"; }).join("") : "";
     $("moveFee").hidden = !$("moveFee").innerHTML;
@@ -645,7 +646,9 @@
     chk = d; $("checkWait").hidden = true; $("offersBox").hidden = false; $("moveBox").hidden = true;
     if (isMove() && d.check_id) { showMove(d); upd(); $("offersBox").scrollIntoView({ block: "start", behavior: "smooth" }); return; }
     var all = (d.available !== false && d.offers) || [];
-    $("offersMsg").textContent = d.message || (all.length ? "🎉 عنوانك في عليه عرض! اختار السرعة اللي بدك ياها" : "ما لقينا عرض جاهز لعنوانك هلق");
+    $("offersMsg").textContent = all.length ? (isRenew() ? "🔁 عروض تجديد ترك تيليكوم على عنوانك 👇" : "🎉 عروض ترك تيليكوم على عنوانك 👇")
+      : (d.message || "ما لقينا عرض جاهز لعنوانك هلق");
+    $("ttLine").style.display = all.length ? "" : "none";
     $("offersAddr").textContent = d.address ? "📍 " + d.address : "";
     // contract toggle (18 months / one year) when the server sends both
     var cons = []; all.forEach(function (o) { if (o.contract && cons.indexOf(String(o.contract)) < 0) cons.push(String(o.contract)); });
