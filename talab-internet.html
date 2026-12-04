@@ -172,6 +172,12 @@
     .btn-ghost{width:100%}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+  .online{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .otile{display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 16px;transition:.15s}
+  .otile:hover{border-color:var(--wa);transform:translateY(-2px)}
+  .otile b{display:block;font-size:17px;margin-bottom:6px}.otile span{color:var(--muted);font-size:14.5px}
+  @media (max-width:900px){.online{grid-template-columns:1fr 1fr}}
+  @media (max-width:520px){.online{grid-template-columns:1fr}}
 </style>
 <style>
   .crumb{font-size:14px;color:var(--muted);margin:22px 0 0}.crumb a{color:var(--muted);text-decoration:underline}
@@ -200,6 +206,39 @@
   .checkbox select.wait{background-image:none;animation:pulse 1s ease-in-out infinite}
   @keyframes pulse{50%{border-color:var(--wa)}}
   .checkbtn{width:100%;justify-content:center}
+  #checkBox{margin:4px 0 22px}
+  .movenote{background:#2a1d0c;border:1px solid #6b4a12;color:#ffd28a;border-radius:14px;padding:12px 14px;font-size:15px;margin:-6px 0 18px}
+  .fee{background:#0e131b;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:4px 0 14px}
+  .fee b{display:block;font-size:18px;margin-bottom:6px}.fee div{color:var(--muted);font-size:15px}
+  .iban{background:#0f1d16;border:1px solid #1f5c38;border-radius:16px;padding:14px 16px;margin-bottom:16px}
+  .iban small{color:var(--muted);font-size:13.5px;display:block}
+  .ibanrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:6px 0}
+  .ibanrow b{font-size:17px;letter-spacing:.5px;word-break:break-all}
+  .ibanrow button{font:inherit;font-weight:800;font-size:14px;background:var(--wa);color:#04210f;border:0;border-radius:10px;padding:6px 14px;cursor:pointer}
+  .onotes{color:var(--muted);font-size:14px;margin-top:12px;line-height:1.7}
+  .idgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .idgrid.one{grid-template-columns:1fr}
+  .drop[hidden]{display:none!important}
+  .cwait{text-align:center;padding:18px 8px}
+  .cwait p{font-weight:800;margin-top:12px}.cwait small{color:var(--muted)}
+  .pbar{height:8px;border-radius:99px;background:#1c2433;overflow:hidden}
+  .pbar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,var(--wa),#7ef0a8);animation:slide 1.3s ease-in-out infinite}
+  @keyframes slide{0%{transform:translateX(160%)}100%{transform:translateX(-260%)}}
+  .ohead{background:linear-gradient(135deg,#14301f,#10241a);border:1px solid #1f5c38;border-radius:16px;padding:14px 16px;margin-bottom:14px;text-align:center}
+  .ohead b{display:block;font-size:19px}.ohead small{display:block;color:var(--muted);font-size:13.5px;margin-top:4px}
+  .offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .offer{position:relative;display:block!important;border:1px solid #2c3546;border-radius:16px;background:#0e131b;padding:16px 14px;cursor:pointer;transition:.15s}
+  .offer input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;inset:0}
+  .offer:has(input:checked){border-color:var(--wa);box-shadow:0 0 0 4px rgba(37,211,102,.15);background:#0f1d16}
+  .offer .t{font-weight:900;font-size:17px}
+  .offer .sp{font-size:30px;font-weight:900;line-height:1.2;margin:6px 0}.offer .sp small{font-size:14px;color:var(--muted)}
+  .offer .old{color:#ff8a91;text-decoration:line-through;font-weight:700;font-size:14.5px}
+  .offer .pr{font-size:22px;font-weight:900;color:var(--wa)}
+  .offer .n{color:var(--muted);font-size:13.5px;margin-top:4px}
+  .offer .badge{position:absolute;top:-11px;inset-inline-start:12px;background:var(--red);color:#fff;font-size:12px;font-weight:800;padding:2px 10px;border-radius:99px}
+  .offer .tick{position:absolute;top:12px;inset-inline-end:12px;width:22px;height:22px;border-radius:50%;border:2px solid #3a465c}
+  .offer:has(input:checked) .tick{background:var(--wa);border-color:var(--wa)}
+  .relink{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:14px;margin-top:12px;cursor:pointer;width:100%}
   .checkbtn[disabled]{opacity:.6;cursor:wait}
   .done{max-width:860px;margin:0 auto;text-align:center;background:linear-gradient(180deg,#14261c,#121722);border:1px solid #1f5c38;border-radius:24px;padding:34px 22px}
   .done h2{font-size:28px;margin-bottom:8px}.done p{color:var(--muted);margin-bottom:18px}
@@ -253,10 +292,11 @@
           <label>رقم الموبايل (واتساب)
             <input id="f_phone" type="tel" inputmode="tel" placeholder="05xx xxx xx xx" autocomplete="tel" dir="ltr">
           </label>
-          <label>الهوية <span class="opt">اختياري</span>
-            <select id="f_id"><option value="">اختار</option><option>كملك</option><option>إقامة</option><option>جنسية تركية</option></select>
+          <label>نوع الهوية
+            <select id="f_id"><option value="">اختار</option><option>كملك</option><option>إقامة</option><option>كملك تركي (جنسية)</option><option>إذن عمل</option></select>
           </label>
         </div>
+        <p class="movenote" id="moveNote" hidden>⚠️ النقل بس للي عندو <b>خط ترك تيليكوم</b> هلق. إذا خطك مع شركة تانية، اختار «اشتراك جديد».</p>
 
         <div class="sec" id="addrTitle">عنوان البيت</div>
         <div class="modes">
@@ -298,10 +338,43 @@
             <small>منقرا العنوان من الفاتورة ومنشيّكه</small></label>
         </div>
 
-        <div class="sec">صورة الكملك <small>اختياري، بتسرّع المعاملة</small></div>
-        <label class="drop" id="dropKim"><input type="file" id="f_kim" accept="image/*">
-          <span>🪪 اضغط وارفع صورة الكملك أو الإقامة</span>
-          <small>الوجه الأمامي، واضحة ومقروءة</small></label>
+        <div id="checkBox">
+          <button type="button" class="btn btn-wa btn-lg checkbtn" id="checkBtn">🔍 شيّك عنواني وشوف العروض</button>
+          <div class="cwait" id="checkWait" hidden><div class="pbar"><i></i></div><p id="checkStep">عم نشيّك عنوانك…</p><small>بتاخد شي دقيقة، خليك عالصفحة</small></div>
+          <div id="offersBox" hidden>
+            <div class="ohead"><b id="offersMsg"></b><small id="offersAddr" dir="auto"></small></div>
+            <div class="modes" id="contracts" hidden></div>
+            <div class="offers" id="offers"></div>
+            <div class="onotes" id="onotes" hidden></div>
+            <div id="moveBox" hidden>
+              <div class="fee" id="moveFee"></div>
+              <div class="iban" id="ibanBox" hidden>
+                <small>حوّل المبلغ على هالإيبان:</small>
+                <div class="ibanrow"><b id="ibanTxt" dir="ltr"></b><button type="button" id="ibanCopy">📋 نسخ</button></div>
+                <small id="ibanName"></small>
+              </div>
+              <div id="dekontWrap">
+                <div class="sec">وصل الدفع (Dekont)</div>
+                <label class="drop" id="dropDek"><input type="file" id="f_dek" accept="image/*,application/pdf">
+                  <span>🧾 اضغط وارفع صورة وصل التحويل</span>
+                  <small>صورة أو PDF من تطبيق البنك</small></label>
+              </div>
+            </div>
+            <button type="button" class="relink" id="recheck">غيّر العنوان وشيّك من جديد</button>
+          </div>
+        </div>
+
+        <div id="step2">
+        <div id="idBox">
+          <div class="sec" id="idTitle">صورة الهوية <small>بتسرّع المعاملة</small></div>
+          <p class="hint" id="idPick" style="margin:-4px 0 14px;text-align:start">اختار نوع الهوية فوق، لنقلّك شو الصور المطلوبة.</p>
+          <div class="idgrid" id="idGrid" hidden>
+            <label class="drop" id="dropKim"><input type="file" id="f_kim" accept="image/*">
+              <span>🪪 الوجه الأمامي</span><small>واضحة ومقروءة</small></label>
+            <label class="drop" id="dropKimB"><input type="file" id="f_kimb" accept="image/*">
+              <span>🪪 الوجه الخلفي</span><small>واضحة ومقروءة</small></label>
+          </div>
+        </div>
 
         <label style="display:flex;flex-direction:column;gap:8px;font-weight:800;margin-bottom:16px">ملاحظة <span class="opt">اختياري</span>
           <textarea id="f_note" placeholder="مثلاً: بدي أسرع شي، أو عندي انترنت هلق وبدي غيّر" dir="auto"></textarea>
@@ -313,11 +386,12 @@
         </details>
         <p class="err" id="orderErr" hidden></p>
         <button class="btn btn-wa btn-lg checkbtn" type="submit" id="sendBtn">📝 ابعت الطلب</button>
-        <p class="hint">بعد ما تبعت، منبعتلك رسالة عالواتساب ومنكمّل معك هونيك.</p>
+        <p class="hint">بعد ما تبعت، منبعتلك رسالة عالواتساب لنتأكد إنو الرقم إلك، وبعدها منرفع طلبك.</p>
+        </div>
       </form>
       <div class="done" id="doneBox" hidden>
         <h2>✅ وصلنا طلبك</h2>
-        <p>هلق منشيّك عنوانك ومنبعتلك عالواتساب.</p>
+        <p id="doneMsg">بعتنالك رسالة عالواتساب. ردّ عليها بـ«تمام» لنتأكد إنو الرقم إلك، ومنرفع طلبك فوراً.</p>
         <a class="btn btn-wa btn-lg wa-link" href="#"><svg><use href="#wa"/></svg> احكينا عالواتساب</a>
       </div>
       <div class="after">
@@ -398,17 +472,40 @@
   }
 
   // ---------- modes / type ----------
+  // chk: result of /site/check for the current address (null = not checked yet)
+  var chk = null, checking = false;
   function upd() {
     $("addrTitle").textContent = (type() === "نقل الانترنت لبيت جديد" ? "عنوان البيت الجديد" : "عنوان البيت") + (needAddr() ? "" : " (اختياري)");
     var m = mode(); $("boxList").hidden = m !== "list"; $("boxBill").hidden = m !== "bill";
+    $("checkBox").hidden = !needAddr();
+    $("step2").hidden = needAddr() && !chk;
+    var mv = isMove();
+    $("moveNote").hidden = !mv;
+    $("checkBtn").textContent = mv ? "🔍 شيّك العنوان الجديد وشوف التكلفة" : "🔍 شيّك عنواني وشوف العروض";
   }
-  document.querySelectorAll('input[name="t"],input[name="m"]').forEach(function (r) { r.addEventListener("change", upd); });
+  function isMove() { return type() === "نقل الانترنت لبيت جديد"; }
+  // ID photos: كملك = front only; إقامة / كملك تركي / إذن عمل = front + back
+  function idTwoSides() { var v = $("f_id").value; return !!v && v !== "كملك"; }
+  function updId() {
+    var v = $("f_id").value;
+    $("idPick").hidden = !!v; $("idGrid").hidden = !v;
+    $("dropKimB").hidden = !idTwoSides(); $("idGrid").classList.toggle("one", !idTwoSides());
+    $("dropKim").querySelector("span").textContent = files.kim ? "✅ تمام، اضغط لتغيّر الصورة" : (idTwoSides() ? "🪪 الوجه الأمامي" : "🪪 صورة الكملك");
+    $("idTitle").firstChild.textContent = v ? "صورة " + v.replace(" (جنسية)", "") + " " : "صورة الهوية ";
+  }
+  $("f_id").addEventListener("change", function () { $("f_id").classList.remove("bad"); updId(); });
+  function resetCheck() {
+    if (checking) return;
+    chk = null; $("offersBox").hidden = true; $("checkBtn").hidden = false; $("offers").innerHTML = ""; upd();
+  }
+  document.querySelectorAll('input[name="t"],input[name="m"]').forEach(function (r) { r.addEventListener("change", resetCheck); });
+  LV.forEach(function (k) { $("s_" + k).addEventListener("change", resetCheck); $("t_" + k).addEventListener("input", resetCheck); });
+  $("recheck").addEventListener("click", function () { resetCheck(); $("addrTitle").scrollIntoView({ block: "start", behavior: "smooth" }); });
   var p = new URLSearchParams(location.search).get("t"), map = { new: 0, move: 1, renew: 2, cancel: 3 };
   if (p in map) document.querySelectorAll('input[name="t"]')[map[p]].checked = true;
-  upd(); load(0);
-
   // ---------- photos: shrink before upload ----------
-  var files = { bill: null, kim: null };
+  var files = { bill: null, kim: null, kimb: null, dek: null };
+  upd(); updId(); load(0);
   function shrink(file, cb) {
     if (!/^image\//.test(file.type) || file.type === "image/gif") return cb(file);
     var img = new Image(), url = URL.createObjectURL(file);
@@ -424,17 +521,30 @@
   function picker(inp, box, key) {
     $(inp).addEventListener("change", function () {
       var f = this.files && this.files[0]; if (!f) return;
-      if (!/^image\//.test(f.type)) { alert("ارفع صورة بس، لو سمحت"); this.value = ""; return; }
+      var pdfOk = key === "dek" && f.type === "application/pdf";
+      if (!/^image\//.test(f.type) && !pdfOk) { alert(key === "dek" ? "ارفع صورة أو PDF، لو سمحت" : "ارفع صورة بس، لو سمحت"); this.value = ""; return; }
+      if (pdfOk) {
+        if (f.size > 8 * 1024 * 1024) { alert("الملف كبير كتير، ارفع صورة للوصل بدالو"); this.value = ""; return; }
+        files.dek = f; var bx = $(box); bx.classList.add("has"); bx.classList.remove("bad");
+        bx.querySelector("span").textContent = "✅ " + f.name; return;
+      }
       shrink(f, function (g) {
         files[key] = g;
         var b = $(box); b.classList.add("has"); b.classList.remove("bad");
         var old = b.querySelector("img"); if (old) old.remove();
         var im = document.createElement("img"); im.src = URL.createObjectURL(g); b.appendChild(im);
         b.querySelector("span").textContent = "✅ تمام، اضغط هون لتغيّر الصورة";
+        if (key === "bill") resetCheck();
       });
     });
   }
-  picker("f_bill", "dropBill", "bill"); picker("f_kim", "dropKim", "kim");
+  picker("f_bill", "dropBill", "bill"); picker("f_kim", "dropKim", "kim"); picker("f_kimb", "dropKimB", "kimb"); picker("f_dek", "dropDek", "dek");
+  $("ibanCopy").addEventListener("click", function () {
+    var t = $("ibanTxt").textContent.replace(/\s/g, "");
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $("ibanCopy").textContent = "✅ انسخ"; }).catch(function () {
+      var r = document.createRange(); r.selectNodeContents($("ibanTxt")); var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    });
+  });
 
   // ---------- submit ----------
   function err(msg, el) {
@@ -452,19 +562,130 @@
     if ($("f_note").value.trim()) lines.push("ملاحظة: " + $("f_note").value.trim());
     window.open("https://wa.me/" + WA_NUM + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
   }
-  $("orderForm").addEventListener("submit", function (ev) {
-    ev.preventDefault();
+  function clearErr() {
     document.querySelectorAll("#orderForm .bad").forEach(function (e) { e.classList.remove("bad"); });
     $("orderErr").hidden = true;
-    if (!$("f_name").value.trim()) return err("اكتب اسمك لو سمحت.", $("f_name"));
+  }
+  function basics() {   // name + phone + address/bill; returns the phone or "" after showing the error
+    if (!$("f_name").value.trim()) { err("اكتب اسمك لو سمحت.", $("f_name")); return ""; }
     var ph = phoneOk($("f_phone").value);
-    if (!ph) return err("اكتب رقم موبايل تركي صحيح، متل 05xx xxx xx xx.", $("f_phone"));
+    if (!ph) { err("اكتب رقم موبايل تركي صحيح، متل 05xx xxx xx xx.", $("f_phone")); return ""; }
     if (needAddr()) {
-      if (mode() === "bill") { if (!files.bill) return err("ارفع صورة الفاتورة، أو اختار «اختار العنوان».", $("dropBill")); }
+      if (mode() === "bill") { if (!files.bill) { err("ارفع صورة الفاتورة، أو اختار «اختار العنوان».", $("dropBill")); return ""; } }
       else {
-        for (var i = 0; i < 5; i++) { if (!addrText(LV[i])) return err("كمّل العنوان: المحافظة، المنطقة، المحلة، الشارع ورقم البناية.", manual ? $("t_" + LV[i]) : $("s_" + LV[i])); }
+        for (var i = 0; i < 5; i++) { if (!addrText(LV[i])) { err("كمّل العنوان: المحافظة، المنطقة، المحلة، الشارع ورقم البناية.", manual ? $("t_" + LV[i]) : $("s_" + LV[i])); return ""; } }
       }
     }
+    return ph;
+  }
+
+  // ---------- address check: speeds + prices ----------
+  var STEPS = ["عم نقرا عنوانك…", "عم نشيّك البنية التحتية بعنوانك…", "عم نشوف أعلى سرعة بتوصل لبيتك…", "عم نجهّزلك أحسن العروض…"];
+  function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+  function showMove(d) {
+    var mv = d.move || {};
+    $("offersMsg").textContent = mv.ok ? "✅ عنوانك الجديد بيركب عليه الانترنت" : (mv.message || d.message || "منكمّل معك عالواتساب بخصوص عنوانك الجديد");
+    $("offersAddr").textContent = d.address ? "📍 " + d.address : "";
+    $("offers").innerHTML = "";
+    $("moveBox").hidden = false;
+    $("moveFee").innerHTML = mv.ok && mv.fee_lines && mv.fee_lines.length ? "<b>" + esc(mv.fee_lines[0]) + "</b>" +
+      mv.fee_lines.slice(1).map(function (l) { return "<div>▪️ " + esc(l) + "</div>"; }).join("") : "";
+    $("moveFee").hidden = !$("moveFee").innerHTML;
+    var hasIban = !!(mv.ok && mv.iban);
+    $("ibanBox").hidden = !hasIban; $("dekontWrap").hidden = !hasIban;
+    if (hasIban) {
+      $("ibanTxt").textContent = mv.iban; $("ibanName").textContent = mv.iban_name ? "باسم: " + mv.iban_name : "";
+      $("ibanBox").querySelector("small").textContent = "حوّل " + (mv.pay_now || "المبلغ المسبق") + " على هالإيبان، وبعدين ارفع وصل الدفع:";
+    }
+  }
+  function showOffers(d) {
+    chk = d; $("checkWait").hidden = true; $("offersBox").hidden = false; $("moveBox").hidden = true;
+    if (isMove() && d.check_id) { showMove(d); upd(); $("offersBox").scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+    var all = (d.available !== false && d.offers) || [];
+    $("offersMsg").textContent = d.message || (all.length ? "🎉 عنوانك في عليه عرض! اختار السرعة اللي بدك ياها" : "ما لقينا عرض جاهز لعنوانك هلق");
+    $("offersAddr").textContent = d.address ? "📍 " + d.address : "";
+    // contract toggle (18 months / one year) when the server sends both
+    var cons = []; all.forEach(function (o) { if (o.contract && cons.indexOf(String(o.contract)) < 0) cons.push(String(o.contract)); });
+    cons.sort(function (a, b) { return b - a; });
+    var conName = function (c) { return c === "12" ? "عقد سنة" : "عقد " + c + " شهر"; };
+    $("contracts").innerHTML = cons.length > 1 ? cons.map(function (c, i) {
+      return '<label><input type="radio" name="con" value="' + esc(c) + '"' + (i === 0 ? " checked" : "") + '><span>' + esc(conName(c)) + '</span></label>';
+    }).join("") : "";
+    $("contracts").hidden = cons.length < 2;
+    $("onotes").innerHTML = (d.notes || []).map(function (n) { return "<div>" + esc(n) + "</div>"; }).join("");
+    $("onotes").hidden = !(d.notes || []).length;
+    renderOffers(all);
+    document.querySelectorAll('input[name="con"]').forEach(function (r) { r.addEventListener("change", function () { renderOffers(all); }); });
+    upd();
+    $("offersBox").scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  function renderOffers(all) {
+    var c = document.querySelector('input[name="con"]:checked');
+    var offers = c ? all.filter(function (o) { return String(o.contract) === c.value; }) : all;
+    var h = "";
+    offers.forEach(function (o, i) {
+      h += '<label class="offer">' + (o.best ? '<span class="badge">⭐ الأنسب إلك</span>' : "") +
+        '<input type="radio" name="offer" value="' + esc(o.id) + '"' + (o.best || (i === 0 && !offers.some(function (x) { return x.best; })) ? " checked" : "") + '>' +
+        '<span class="tick"></span><div class="t">' + esc(o.speed_mbps ? String(o.title || "").replace(/\s*\d+\s*ميغا\s*$/, "") : o.title) + '</div>' +
+        (o.speed_mbps ? '<div class="sp">' + esc(o.speed_mbps) + ' <small>ميغا</small></div>' : "") +
+        (o.old_price ? '<div class="old">بدل ' + esc(o.old_price) + '</div>' : "") +
+        '<div class="pr">' + esc(o.price) + (/\/|بالشهر|ay/.test(o.price || "") ? "" : ' <small style="font-size:13px;color:var(--muted)">بالشهر</small>') + '</div>' +
+        (o.note ? '<div class="n">' + esc(o.note) + '</div>' : "") + '</label>';
+    });
+    if (!offers.length) h = '<p class="hint" style="margin:0">ابعت الطلب هيك، ومنشيّكلك نحنا ومنحكيك عالواتساب بأقرب وقت.</p>';
+    $("offers").innerHTML = h;
+  }
+  function checkFailed(msg) {
+    checking = false; $("checkWait").hidden = true; $("checkBtn").hidden = false;
+    if (msg) return err(msg);
+    // network / server trouble: let them send the order anyway, we check by hand
+    showOffers({ check_id: "", offers: [], message: "ما قدرنا نشيّك عنوانك هلق" });
+  }
+  function poll(id, t0, cb) {
+    if (Date.now() - t0 > 120000) return cb(null);
+    setTimeout(function () {
+      fetch(API + "/site/check/" + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (d) {
+        if (d && d.ok && d.pending) return poll(id, t0, cb);
+        cb(d);
+      }).catch(function () { cb(null); });
+    }, 3000);
+  }
+  $("checkBtn").addEventListener("click", function () {
+    clearErr();
+    if (!basics() || checking) return;
+    checking = true;
+    var fd = new FormData();
+    fd.append("type", type()); fd.append("hp", $("f_hp").value); fd.append("phone", phoneOk($("f_phone").value));
+    if (mode() === "list") LV.forEach(function (k) { fd.append(k, addrText(k)); });
+    else { LV.forEach(function (k) { fd.append(k, ""); }); fd.append("bill", files.bill, "bill.jpg"); }
+    $("checkBtn").hidden = true; $("checkWait").hidden = false;
+    var ST = isMove() ? ["عم نقرا عنوانك الجديد…", "عم نشيّك البنية التحتية بالعنوان الجديد…", "عم نحسبلك تكلفة النقل…"] : STEPS;
+    var si = 0; $("checkStep").textContent = ST[0];
+    var tick = setInterval(function () { si = Math.min(si + 1, ST.length - 1); $("checkStep").textContent = ST[si]; }, 5000);
+    var done = function (d) {
+      clearInterval(tick); checking = false;
+      if (!d) return checkFailed();
+      if (!d.ok) return checkFailed(d.error || "ما قدرنا نشيّك العنوان، تأكد منو وجرّب كمان مرة.");
+      showOffers(d);
+    };
+    var ctl = new AbortController(); var tm = setTimeout(function () { ctl.abort(); }, 95000);
+    fetch(API + "/site/check", { method: "POST", body: fd, signal: ctl.signal }).then(function (r) { return r.json(); }).then(function (d) {
+      clearTimeout(tm);
+      if (d && d.ok && d.pending && d.check_id) return poll(d.check_id, Date.now(), done);
+      done(d);
+    }).catch(function () { clearTimeout(tm); done(null); });
+  });
+
+  $("orderForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    clearErr();
+    var ph = basics(); if (!ph) return;
+    if (needAddr() && !chk) { $("checkBtn").click(); return; }
+    var offerEl = document.querySelector('input[name="offer"]:checked');
+    if (!isMove() && needAddr() && chk && (chk.offers || []).length && chk.available !== false && !offerEl) return err("اختار السرعة اللي بدك ياها.", $("offers"));
+    if (isMove() && chk && chk.move && chk.move.ok && chk.move.iban && !files.dek) return err("حوّل المبلغ وارفع وصل الدفع لنقدر نرفع طلب النقل.", $("dropDek"));
+    if (!$("f_id").value) return err("اختار نوع الهوية.", $("f_id"));
+    if (files.kim && idTwoSides() && !files.kimb) return err("ارفع كمان الوجه الخلفي للهوية.", $("dropKimB"));
     if (!$("f_ok").checked) return err("لازم توافق على استخدام معلوماتك لطلبك.");
     var fd = new FormData();
     fd.append("type", type()); fd.append("name", $("f_name").value.trim()); fd.append("phone", ph);
@@ -472,8 +693,12 @@
     fd.append("consent", "1"); fd.append("hp", $("f_hp").value);
     if (mode() === "list") LV.forEach(function (k) { fd.append(k, addrText(k)); });
     else LV.forEach(function (k) { fd.append(k, ""); });
-    if (mode() === "bill" && files.bill) fd.append("bill", files.bill, "bill.jpg");
+    if (needAddr() && chk && chk.check_id) fd.append("check_id", chk.check_id);
+    if (offerEl) fd.append("offer_id", offerEl.value);
+    if (mode() === "bill" && files.bill && !(chk && chk.check_id)) fd.append("bill", files.bill, "bill.jpg");
     if (files.kim) fd.append("kimlik", files.kim, "kimlik.jpg");
+    if (files.kimb && idTwoSides()) fd.append("kimlik_back", files.kimb, "kimlik_back.jpg");
+    if (isMove() && files.dek) fd.append("dekont", files.dek, files.dek.type === "application/pdf" ? "dekont.pdf" : "dekont.jpg");
     var btn = $("sendBtn"); btn.disabled = true; btn.textContent = "جاري الإرسال…";
     fetch(API + "/site/order", { method: "POST", body: fd }).then(function (r) { return r.json(); }).then(function (d) {
       if (d && d.ok) {
