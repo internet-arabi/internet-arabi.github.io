@@ -764,7 +764,7 @@
     var fd = new FormData();
     fd.append("type", type()); fd.append("name", $("f_name").value.trim()); fd.append("phone", ph);
     var cn = isCancel();
-    fd.append("id_type", $("f_id").value); fd.append("note", [routerVal() ? "الراوتر: " + routerVal() : "", $("f_note").value.trim()].filter(Boolean).join("\n"));
+    fd.append("id_type", $("f_id").value); fd.append("note", $("f_note").value.trim());
     if (cn) { fd.append("id_no", idNo()); fd.append("birth_date", $("f_birth").value); }
     fd.append("consent", "1"); fd.append("hp", $("f_hp").value);
     if (mode() === "list" && !cn) LV.forEach(function (k) { fd.append(k, addrText(k)); });
