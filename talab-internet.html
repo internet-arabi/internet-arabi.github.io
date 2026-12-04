@@ -788,9 +788,11 @@ fbq('init','1613352390835912');fbq('track','PageView');
       $("offersMsg").textContent = nc ? "🎉 العرض على عنوانك 👇" : isRenew() ? "🔁 عروض تجديد ترك تيليكوم على عنوانك 👇" : "🎉 عروض ترك تيليكوم على عنوانك 👇";
       $("ttLine").style.display = nc ? "none" : "";
     }
-    var ncTxt = "💰 بدون عقد في أجور 1500 ليرة. ابعت طلبك، ومنحكيك عالواتساب ومنشرحلك كل التفاصيل.";
+    var tn = !!(chk && chk.nc_turknet);   // 2026-12-04 owner: TurkNet own infra = no fee
+    var ncTxt = tn ? "✅ بدون عقد وبلا أجور. ابعت طلبك، ومنحكيك عالواتساب ومنشرحلك كل التفاصيل."
+                   : "💰 بدون عقد في أجور 1500 ليرة. ابعت طلبك، ومنحكيك عالواتساب ومنشرحلك كل التفاصيل.";
     if (nc && chk && chk.nc_note) ncTxt += "\n" + chk.nc_note;
-    else if (nc && chk && (chk.notes || []).length) ncTxt += "\n📡 لازم يكون عندك راوتر: خطك VDSL، وبدون عقد ما بيجي راوتر معو.";
+    else if (nc && !tn && chk && (chk.notes || []).length) ncTxt += "\n📡 لازم يكون عندك راوتر: خطك VDSL، وبدون عقد ما بيجي راوتر معو.";
     $("fixedNote").textContent = nc ? ncTxt : "📌 فاتورتك ثابتة طول مدة العقد";
     $("fixedNote").style.whiteSpace = "pre-line";
     $("fixedNote").hidden = !offers.length;
