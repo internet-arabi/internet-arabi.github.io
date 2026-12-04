@@ -196,7 +196,9 @@
   .privacy{font-size:13.5px;color:var(--muted);margin:0 0 16px}
   .privacy summary{cursor:pointer;text-decoration:underline}
   .privacy p{margin-top:8px}
-  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
+  .checkbox select.wait{background-image:none;animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{50%{border-color:var(--wa)}}
   .checkbtn{width:100%;justify-content:center}
   .checkbtn[disabled]{opacity:.6;cursor:wait}
   .done{max-width:860px;margin:0 auto;text-align:center;background:linear-gradient(180deg,#14261c,#121722);border:1px solid #1f5c38;border-radius:24px;padding:34px 22px}
@@ -370,10 +372,13 @@
     var q = new URLSearchParams();
     for (var j = 0; j < i; j++) q.set(LV[j], $("s_" + LV[j]).value);
     var s = $("s_" + LV[i]);
-    s.innerHTML = '<option value="">جاري التحميل…</option>'; s.disabled = true;
+    s.innerHTML = '<option value="">⏳ لحظة، عم نجيب القائمة…</option>'; s.disabled = true; s.classList.add("wait");
+    var key = "addr:" + q.toString(), hit = null;
+    try { hit = JSON.parse(sessionStorage.getItem(key) || "null"); } catch (e) {}
     var ctl = new AbortController(); var tm = setTimeout(function () { ctl.abort(); }, 25000);
-    fetch(API + "/site/addr?" + q.toString(), { signal: ctl.signal }).then(function (r) { return r.json(); }).then(function (d) {
-      clearTimeout(tm);
+    (hit ? Promise.resolve(hit) : fetch(API + "/site/addr?" + q.toString(), { signal: ctl.signal }).then(function (r) { return r.json(); })).then(function (d) {
+      clearTimeout(tm); s.classList.remove("wait");
+      if (!hit && d && d.options && d.options.length) { try { sessionStorage.setItem(key, JSON.stringify(d)); } catch (e) {} }
       var opts = (d && d.options) || [];
       if (!opts.length) {
         if (i === LV.length - 1) { s.innerHTML = '<option value="">ما في شقق بالقائمة</option>'; return; }
@@ -382,7 +387,7 @@
       s.innerHTML = '<option value="">اختار</option>';
       opts.forEach(function (o) { var e = document.createElement("option"); e.value = o.v; e.textContent = o.t; s.appendChild(e); });
       s.disabled = false;
-    }).catch(function () { clearTimeout(tm); setManual(); });
+    }).catch(function () { clearTimeout(tm); s.classList.remove("wait"); setManual(); });
   }
   LV.forEach(function (k, i) {
     $("s_" + k).addEventListener("change", function () { clearFrom(i + 1); $("s_" + k).classList.remove("bad"); if (this.value) load(i + 1); });
