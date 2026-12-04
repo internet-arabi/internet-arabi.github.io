@@ -292,12 +292,14 @@
           <label>رقم الموبايل (واتساب)
             <input id="f_phone" type="tel" inputmode="tel" placeholder="05xx xxx xx xx" autocomplete="tel" dir="ltr">
           </label>
-          <label>نوع الهوية
+          <label id="idTypeWrap">نوع الهوية
             <select id="f_id"><option value="">اختار</option><option>كملك</option><option>إقامة</option><option>كملك تركي (جنسية)</option><option>إذن عمل</option></select>
           </label>
         </div>
+        <p class="movenote" id="cancelNote" hidden>✖️ للإلغاء ما في داعي ترفع شي. بس ابعت الطلب، ومنحكي معك عالواتساب ومنطلب منك رقم الهوية ورقم الخط وتاريخ الميلاد.</p>
         <p class="movenote" id="moveNote" hidden>⚠️ النقل بس للي عندو <b>خط ترك تيليكوم</b> هلق. إذا خطك مع شركة تانية، اختار «اشتراك جديد».</p>
 
+        <div id="addrSec">
         <div class="sec" id="addrTitle">عنوان البيت</div>
         <div class="modes">
           <label><input type="radio" name="m" value="list" checked><span>📍 اختار العنوان</span></label>
@@ -337,6 +339,7 @@
             <span>🧾 اضغط وارفع صورة فاتورة (انترنت، كهربا، مي أو غاز)</span>
             <small>منقرا العنوان من الفاتورة ومنشيّكه</small></label>
         </div>
+        </div>
 
         <div id="checkBox">
           <button type="button" class="btn btn-wa btn-lg checkbtn" id="checkBtn">🔍 شيّك عنواني وشوف العروض</button>
@@ -366,7 +369,7 @@
 
         <div id="step2">
         <div id="idBox">
-          <div class="sec" id="idTitle">صورة الهوية <small>بتسرّع المعاملة</small></div>
+          <div class="sec" id="idTitle">صورة الهوية <small id="idNeed">بتسرّع المعاملة</small></div>
           <p class="hint" id="idPick" style="margin:-4px 0 14px;text-align:start">اختار نوع الهوية فوق، لنقلّك شو الصور المطلوبة.</p>
           <div class="idgrid" id="idGrid" hidden>
             <label class="drop" id="dropKim"><input type="file" id="f_kim" accept="image/*">
@@ -425,7 +428,10 @@
 
   function type() { return document.querySelector('input[name="t"]:checked').value; }
   function mode() { return document.querySelector('input[name="m"]:checked').value; }
-  function needAddr() { var t = type(); return t === "اشتراك جديد" || t === "نقل الانترنت لبيت جديد"; }
+  function isCancel() { return type() === "إلغاء الاشتراك"; }
+  function isRenew() { return type() === "تجديد العقد"; }
+  // 2026-12-04 owner: renewal checks the address and shows offers like a new line; cancel = name + phone only
+  function needAddr() { return !isCancel(); }
 
   // ---------- address dropdowns ----------
   function setManual(why) {
@@ -475,13 +481,16 @@
   // chk: result of /site/check for the current address (null = not checked yet)
   var chk = null, checking = false;
   function upd() {
-    $("addrTitle").textContent = (type() === "نقل الانترنت لبيت جديد" ? "عنوان البيت الجديد" : "عنوان البيت") + (needAddr() ? "" : " (اختياري)");
+    $("addrTitle").textContent = type() === "نقل الانترنت لبيت جديد" ? "عنوان البيت الجديد" : "عنوان البيت";
+    var cn = isCancel();
+    $("addrSec").hidden = cn; $("idTypeWrap").style.display = cn ? "none" : ""; $("idBox").hidden = cn; $("cancelNote").hidden = !cn;
+    $("idNeed").textContent = isRenew() ? "لازم للتجديد" : "بتسرّع المعاملة";
     var m = mode(); $("boxList").hidden = m !== "list"; $("boxBill").hidden = m !== "bill";
     $("checkBox").hidden = !needAddr();
     $("step2").hidden = needAddr() && !chk;
     var mv = isMove();
     $("moveNote").hidden = !mv;
-    $("checkBtn").textContent = mv ? "🔍 شيّك العنوان الجديد وشوف التكلفة" : "🔍 شيّك عنواني وشوف العروض";
+    $("checkBtn").textContent = mv ? "🔍 شيّك العنوان الجديد وشوف التكلفة" : isRenew() ? "🔍 شيّك عنواني وشوف عروض التجديد" : "🔍 شيّك عنواني وشوف العروض";
   }
   function isMove() { return type() === "نقل الانترنت لبيت جديد"; }
   // ID photos: كملك = front only; إقامة / كملك تركي / إذن عمل = front + back
@@ -684,20 +693,24 @@
     var offerEl = document.querySelector('input[name="offer"]:checked');
     if (!isMove() && needAddr() && chk && (chk.offers || []).length && chk.available !== false && !offerEl) return err("اختار السرعة اللي بدك ياها.", $("offers"));
     if (isMove() && chk && chk.move && chk.move.ok && chk.move.iban && !files.dek) return err("حوّل المبلغ وارفع وصل الدفع لنقدر نرفع طلب النقل.", $("dropDek"));
-    if (!$("f_id").value) return err("اختار نوع الهوية.", $("f_id"));
-    if (files.kim && idTwoSides() && !files.kimb) return err("ارفع كمان الوجه الخلفي للهوية.", $("dropKimB"));
+    if (!isCancel()) {
+      if (!$("f_id").value) return err("اختار نوع الهوية.", $("f_id"));
+      if (isRenew() && !files.kim) return err("للتجديد لازم صورة الهوية، ارفعها لو سمحت.", $("dropKim"));
+      if ((files.kim || isRenew()) && idTwoSides() && !files.kimb) return err("ارفع كمان الوجه الخلفي للهوية.", $("dropKimB"));
+    }
     if (!$("f_ok").checked) return err("لازم توافق على استخدام معلوماتك لطلبك.");
     var fd = new FormData();
     fd.append("type", type()); fd.append("name", $("f_name").value.trim()); fd.append("phone", ph);
-    fd.append("id_type", $("f_id").value); fd.append("note", $("f_note").value.trim());
+    var cn = isCancel();
+    fd.append("id_type", cn ? "" : $("f_id").value); fd.append("note", $("f_note").value.trim());
     fd.append("consent", "1"); fd.append("hp", $("f_hp").value);
-    if (mode() === "list") LV.forEach(function (k) { fd.append(k, addrText(k)); });
+    if (mode() === "list" && !cn) LV.forEach(function (k) { fd.append(k, addrText(k)); });
     else LV.forEach(function (k) { fd.append(k, ""); });
     if (needAddr() && chk && chk.check_id) fd.append("check_id", chk.check_id);
     if (offerEl) fd.append("offer_id", offerEl.value);
-    if (mode() === "bill" && files.bill && !(chk && chk.check_id)) fd.append("bill", files.bill, "bill.jpg");
-    if (files.kim) fd.append("kimlik", files.kim, "kimlik.jpg");
-    if (files.kimb && idTwoSides()) fd.append("kimlik_back", files.kimb, "kimlik_back.jpg");
+    if (!cn && mode() === "bill" && files.bill && !(chk && chk.check_id)) fd.append("bill", files.bill, "bill.jpg");
+    if (!cn && files.kim) fd.append("kimlik", files.kim, "kimlik.jpg");
+    if (!cn && files.kimb && idTwoSides()) fd.append("kimlik_back", files.kimb, "kimlik_back.jpg");
     if (isMove() && files.dek) fd.append("dekont", files.dek, files.dek.type === "application/pdf" ? "dekont.pdf" : "dekont.jpg");
     var btn = $("sendBtn"); btn.disabled = true; btn.textContent = "جاري الإرسال…";
     fetch(API + "/site/order", { method: "POST", body: fd }).then(function (r) { return r.json(); }).then(function (d) {
