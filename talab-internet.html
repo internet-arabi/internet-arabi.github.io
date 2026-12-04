@@ -263,6 +263,7 @@ fbq('init','1613352390835912');fbq('track','PageView');
   @keyframes pulse{50%{border-color:var(--wa)}}
   .checkbtn{width:100%;justify-content:center}
   #checkBox{margin:4px 0 22px}
+  .phint{display:block;font-size:13px;color:var(--muted);margin-top:6px;font-weight:400}
   .billhint{display:block;width:100%;text-align:right;font:inherit;font-size:15px;color:#bfe6ff;background:rgba(34,195,238,.10);border:1px dashed rgba(34,195,238,.45);border-radius:14px;padding:11px 14px;margin:-6px 0 18px;cursor:pointer;line-height:1.6}
   .billhint b{color:#fff}
   .movenote{background:#2a1d0c;border:1px solid #6b4a12;color:#ffd28a;border-radius:14px;padding:12px 14px;font-size:15px;margin:-6px 0 18px}
@@ -373,6 +374,7 @@ fbq('init','1613352390835912');fbq('track','PageView');
           </label>
           <label>رقم الموبايل (واتساب)
             <input id="f_phone" type="tel" inputmode="tel" placeholder="05xx xxx xx xx" autocomplete="tel" dir="ltr">
+            <small class="phint">📲 منحكيك عالواتساب على هالرقم بخصوص طلبك</small>
           </label>
           <label id="idTypeWrap">نوع الهوية
             <select id="f_id"><option value="">اختار</option><option>كملك</option><option>إقامة</option><option>كملك تركي (جنسية)</option><option>إذن عمل</option></select>
@@ -714,9 +716,9 @@ fbq('init','1613352390835912');fbq('track','PageView');
   function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
   function updNcPay(on) {
     if (isMove()) return;
+    $("moveBox").hidden = true; return;   // 2026-12-04 owner: no IBAN for no-contract, details on WhatsApp
     var p = chk && chk.nc_pay;
     on = !!(on && p && p.iban);
-    $("moveBox").hidden = !on;
     if (!on) return;
     $("moveFee").hidden = true; $("ibanBox").hidden = false; $("dekontWrap").hidden = false;
     $("ibanTxt").textContent = p.iban; $("ibanName").textContent = p.iban_name ? "باسم: " + p.iban_name : "";
@@ -786,7 +788,7 @@ fbq('init','1613352390835912');fbq('track','PageView');
       $("offersMsg").textContent = nc ? "🎉 العرض على عنوانك 👇" : isRenew() ? "🔁 عروض تجديد ترك تيليكوم على عنوانك 👇" : "🎉 عروض ترك تيليكوم على عنوانك 👇";
       $("ttLine").style.display = nc ? "none" : "";
     }
-    $("fixedNote").textContent = nc ? "💰 هالطلب عليه أجور 1500 ليرة، بتندفع سلف." : "📌 فاتورتك ثابتة طول مدة العقد";
+    $("fixedNote").textContent = nc ? "💰 بدون عقد في أجور 1500 ليرة. ابعت طلبك، ومنحكيك عالواتساب ومنشرحلك كل التفاصيل." : "📌 فاتورتك ثابتة طول مدة العقد";
     $("fixedNote").hidden = !offers.length;
     updNcPay(nc && offers.length);
     if (!offers.length) h = '<p class="hint" style="margin:0">ابعت الطلب هيك، ومنشيّكلك نحنا ومنحكيك عالواتساب بأقرب وقت.</p>';
