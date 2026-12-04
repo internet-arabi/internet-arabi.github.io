@@ -687,13 +687,14 @@
   function routerVal() {
     if ($("routerBox").hidden) return "";
     if (isRenew()) return $("f_rtnew").checked ? "بدي راوتر جديد" : "بدون راوتر";
+    if (!(chk.notes || []).length) return "بدي راوتر";   // fiber: modem always included
     return document.querySelector('input[name="rt"]:checked').value;
   }
   function updRouter() {
     var show = !!(ROUTER_ON && chk && !isMove() && !isCancel() && (chk.offers || []).length && chk.available !== false);
     $("routerBox").hidden = !show; if (!show) return;
     var rn = isRenew(), fiber = !(chk.notes || []).length;
-    $("rtNew").style.display = rn ? "none" : ""; $("rtRenew").style.display = rn ? "" : "none";
+    $("rtNew").style.display = rn || fiber ? "none" : ""; $("rtRenew").style.display = rn ? "" : "none";
     var v = routerVal(), t = "";
     if (v === "بدي راوتر جديد") t = "🟢 يضاف 75 ليرة على الفاتورة كل شهر حق الراوتر.";
     else if (v === "بدي راوتر") t = fiber ? "🟢 الراوتر ضمن السعر." : (chk.notes[0] || "");
