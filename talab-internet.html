@@ -443,7 +443,7 @@
   document.querySelectorAll(".wa-link").forEach(function (a) { a.addEventListener("click", waConversion); });
   var $ = function (id) { return document.getElementById(id); };
   var LV = ["il", "ilce", "mahalle", "sokak", "bina", "daire"];
-  var ROUTER_ON = false;
+  var ROUTER_ON = true;
   var manual = false;   // true when the address lists can't be loaded: plain typing instead
 
   function type() { return document.querySelector('input[name="t"]:checked').value; }
@@ -749,7 +749,7 @@
     var fd = new FormData();
     fd.append("type", type()); fd.append("name", $("f_name").value.trim()); fd.append("phone", ph);
     var cn = isCancel();
-    fd.append("id_type", $("f_id").value); fd.append("note", $("f_note").value.trim());
+    fd.append("id_type", $("f_id").value); fd.append("note", [routerVal() ? "الراوتر: " + routerVal() : "", $("f_note").value.trim()].filter(Boolean).join("\n"));
     if (cn) { fd.append("id_no", idNo()); fd.append("birth_date", $("f_birth").value); }
     fd.append("consent", "1"); fd.append("hp", $("f_hp").value);
     if (mode() === "list" && !cn) LV.forEach(function (k) { fd.append(k, addrText(k)); });
