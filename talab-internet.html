@@ -215,6 +215,7 @@
   .ibanrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:6px 0}
   .ibanrow b{font-size:17px;letter-spacing:.5px;word-break:break-all}
   .ibanrow button{font:inherit;font-weight:800;font-size:14px;background:var(--wa);color:#04210f;border:0;border-radius:10px;padding:6px 14px;cursor:pointer}
+  .fixed{background:#0f1d16;border:1px solid #1f5c38;border-radius:12px;padding:10px 14px;margin:12px 0 0;font-weight:800;font-size:15px;line-height:1.7}
   .onotes{color:var(--muted);font-size:14px;margin-top:12px;line-height:1.7}
   .idgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .idgrid.one{grid-template-columns:1fr}
@@ -296,7 +297,15 @@
             <select id="f_id"><option value="">اختار</option><option>كملك</option><option>إقامة</option><option>كملك تركي (جنسية)</option><option>إذن عمل</option></select>
           </label>
         </div>
-        <p class="movenote" id="cancelNote" hidden>✖️ للإلغاء ما في داعي ترفع شي. بس ابعت الطلب، ومنحكي معك عالواتساب ومنطلب منك رقم الهوية ورقم الخط وتاريخ الميلاد.</p>
+        <div class="grid2" id="cancelFields" style="display:none">
+          <label>رقم الهوية
+            <input id="f_idno" inputmode="numeric" maxlength="11" placeholder="11 رقم" autocomplete="off" dir="ltr">
+          </label>
+          <label>تاريخ الميلاد
+            <input id="f_birth" type="date" min="1920-01-01" dir="ltr">
+          </label>
+        </div>
+        <p class="movenote" id="cancelNote" hidden>💡 تكلفة الإلغاء بتنحسب بعد ما نشوف عقدك.</p>
         <p class="movenote" id="moveNote" hidden>⚠️ النقل بس للي عندو <b>خط ترك تيليكوم</b> هلق. إذا خطك مع شركة تانية، اختار «اشتراك جديد».</p>
 
         <div id="addrSec">
@@ -348,7 +357,17 @@
             <div class="ohead"><b id="offersMsg"></b><small id="offersAddr" dir="auto"></small></div>
             <div class="modes" id="contracts" hidden></div>
             <div class="offers" id="offers"></div>
+            <p class="fixed" id="fixedNote" hidden></p>
             <div class="onotes" id="onotes" hidden></div>
+            <div id="routerBox" hidden>
+              <div class="sec" style="margin-top:16px">الراوتر</div>
+              <div class="modes" id="rtNew">
+                <label><input type="radio" name="rt" value="بدي راوتر" checked><span>📦 بدي راوتر</span></label>
+                <label><input type="radio" name="rt" value="عندي راوتر"><span>✅ عندي راوتر</span></label>
+              </div>
+              <div id="rtRenew"><label class="consent" style="margin:0"><input type="checkbox" id="f_rtnew"> <span>بدي راوتر جديد</span></label></div>
+              <p class="onotes" id="rtNote"></p>
+            </div>
             <div id="moveBox" hidden>
               <div class="fee" id="moveFee"></div>
               <div class="iban" id="ibanBox" hidden>
@@ -385,7 +404,7 @@
         <div class="hp" aria-hidden="true"><input id="f_hp" tabindex="-1" autocomplete="off"></div>
         <label class="consent"><input type="checkbox" id="f_ok"> <span>بوافق إنو تستخدموا معلوماتي وصوري بس لتشيّكوا عنواني وتخلّصوا طلبي.</span></label>
         <details class="privacy"><summary>كيف منحمي معلوماتك</summary>
-          <p>منستخدم معلوماتك وصورك بس لطلبك: نشيّك العنوان ونعمل الاشتراك أو النقل أو التجديد أو الإلغاء. ما منبيعها ولا منعطيها لحدا، غير الشركة اللي بدها ياها لتعمل معاملتك. الصور ما بتنحط عالموقع ولا حدا بيشوفها غيرنا، ومنمسحها لما تخلص معاملتك أو بعد 14 يوم بالكتير. إذا بدك نمسح معلوماتك قبل، احكينا عالواتساب.</p>
+          <p>منستخدم معلوماتك وصورك بس لطلبك: نشيّك العنوان ونعمل الاشتراك أو النقل أو التجديد أو الإلغاء. ما منبيعها ولا منعطيها لحدا، غير الشركة اللي بدها ياها لتعمل معاملتك. الصور ما بتنحط عالموقع ولا حدا بيشوفها غيرنا، ومنمسحها لما تخلص معاملتك أو بعد 14 يوم بالكتير. رقم الهوية وتاريخ الميلاد (بطلب الإلغاء) بيضلّوا مع طلبك عنا. إذا بدك نمسح معلوماتك، احكينا عالواتساب.</p>
         </details>
         <p class="err" id="orderErr" hidden></p>
         <button class="btn btn-wa btn-lg checkbtn" type="submit" id="sendBtn">📝 ابعت الطلب</button>
@@ -424,12 +443,14 @@
   document.querySelectorAll(".wa-link").forEach(function (a) { a.addEventListener("click", waConversion); });
   var $ = function (id) { return document.getElementById(id); };
   var LV = ["il", "ilce", "mahalle", "sokak", "bina", "daire"];
+  var ROUTER_ON = false;
   var manual = false;   // true when the address lists can't be loaded: plain typing instead
 
   function type() { return document.querySelector('input[name="t"]:checked').value; }
   function mode() { return document.querySelector('input[name="m"]:checked').value; }
   function isCancel() { return type() === "إلغاء الاشتراك"; }
   function isRenew() { return type() === "تجديد العقد"; }
+  function idNo() { return $("f_idno").value.replace(/\D/g, ""); }
   // 2026-12-04 owner: renewal checks the address and shows offers like a new line; cancel = name + phone only
   function needAddr() { return !isCancel(); }
 
@@ -483,8 +504,9 @@
   function upd() {
     $("addrTitle").textContent = type() === "نقل الانترنت لبيت جديد" ? "عنوان البيت الجديد" : "عنوان البيت";
     var cn = isCancel();
-    $("addrSec").hidden = cn; $("idTypeWrap").style.display = cn ? "none" : ""; $("idBox").hidden = cn; $("cancelNote").hidden = !cn;
-    $("idNeed").textContent = isRenew() ? "لازم للتجديد" : "بتسرّع المعاملة";
+    // 2026-12-04 owner: cancel = ID number + birth date + ID photo, no address
+    $("addrSec").hidden = cn; $("cancelFields").style.display = cn ? "" : "none"; $("cancelNote").hidden = !cn;
+    $("idNeed").textContent = isRenew() ? "لازم للتجديد" : cn ? "لازم للإلغاء" : "بتسرّع المعاملة";
     var m = mode(); $("boxList").hidden = m !== "list"; $("boxBill").hidden = m !== "bill";
     $("checkBox").hidden = !needAddr();
     $("step2").hidden = needAddr() && !chk;
@@ -505,7 +527,7 @@
   $("f_id").addEventListener("change", function () { $("f_id").classList.remove("bad"); updId(); });
   function resetCheck() {
     if (checking) return;
-    chk = null; $("offersBox").hidden = true; $("checkBtn").hidden = false; $("offers").innerHTML = ""; upd();
+    chk = null; $("offersBox").hidden = true; $("routerBox").hidden = true; $("checkBtn").hidden = false; $("offers").innerHTML = ""; upd();
   }
   document.querySelectorAll('input[name="t"],input[name="m"]').forEach(function (r) { r.addEventListener("change", resetCheck); });
   LV.forEach(function (k) { $("s_" + k).addEventListener("change", resetCheck); $("t_" + k).addEventListener("input", resetCheck); });
@@ -597,6 +619,7 @@
     $("offersAddr").textContent = d.address ? "📍 " + d.address : "";
     $("offers").innerHTML = "";
     $("moveBox").hidden = false;
+    $("fixedNote").hidden = true;
     $("moveFee").innerHTML = mv.ok && mv.fee_lines && mv.fee_lines.length ? "<b>" + esc(mv.fee_lines[0]) + "</b>" +
       mv.fee_lines.slice(1).map(function (l) { return "<div>▪️ " + esc(l) + "</div>"; }).join("") : "";
     $("moveFee").hidden = !$("moveFee").innerHTML;
@@ -622,8 +645,8 @@
     }).join("") : "";
     $("contracts").hidden = cons.length < 2;
     $("onotes").innerHTML = (d.notes || []).map(function (n) { return "<div>" + esc(n) + "</div>"; }).join("");
-    $("onotes").hidden = !(d.notes || []).length;
-    renderOffers(all);
+    $("onotes").hidden = ROUTER_ON || isRenew() || !(d.notes || []).length;   // with ROUTER_ON the line lives in the router box
+    renderOffers(all); updRouter();
     document.querySelectorAll('input[name="con"]').forEach(function (r) { r.addEventListener("change", function () { renderOffers(all); }); });
     upd();
     $("offersBox").scrollIntoView({ block: "start", behavior: "smooth" });
@@ -639,11 +662,32 @@
         (o.speed_mbps ? '<div class="sp">' + esc(o.speed_mbps) + ' <small>ميغا</small></div>' : "") +
         (o.old_price ? '<div class="old">بدل ' + esc(o.old_price) + '</div>' : "") +
         '<div class="pr">' + esc(o.price) + (/\/|بالشهر|ay/.test(o.price || "") ? "" : ' <small style="font-size:13px;color:var(--muted)">بالشهر</small>') + '</div>' +
-        (o.note ? '<div class="n">' + esc(o.note) + '</div>' : "") + '</label>';
+        '</label>';
     });
+    var cm = c ? c.value : (offers[0] && offers[0].contract) || "";
+    $("fixedNote").textContent = "📌 فاتورتك ثابتة طول مدة العقد";
+    $("fixedNote").hidden = !offers.length;
     if (!offers.length) h = '<p class="hint" style="margin:0">ابعت الطلب هيك، ومنشيّكلك نحنا ومنحكيك عالواتساب بأقرب وقت.</p>';
     $("offers").innerHTML = h;
   }
+  function routerVal() {
+    if ($("routerBox").hidden) return "";
+    if (isRenew()) return $("f_rtnew").checked ? "بدي راوتر جديد" : "بدون راوتر";
+    return document.querySelector('input[name="rt"]:checked').value;
+  }
+  function updRouter() {
+    var show = !!(ROUTER_ON && chk && !isMove() && !isCancel() && (chk.offers || []).length && chk.available !== false);
+    $("routerBox").hidden = !show; if (!show) return;
+    var rn = isRenew(), fiber = !(chk.notes || []).length;
+    $("rtNew").style.display = rn ? "none" : ""; $("rtRenew").style.display = rn ? "" : "none";
+    var v = routerVal(), t = "";
+    if (v === "بدي راوتر جديد") t = "🟢 يضاف 75 ليرة على الفاتورة كل شهر حق الراوتر.";
+    else if (v === "بدي راوتر") t = fiber ? "🟢 الراوتر ضمن السعر." : (chk.notes[0] || "");
+    else if (v === "عندي راوتر") t = "👍 منسجّلك الطلب بدون راوتر.";
+    $("rtNote").textContent = t; $("rtNote").hidden = !t;
+  }
+  document.querySelectorAll('input[name="rt"]').forEach(function (r) { r.addEventListener("change", updRouter); });
+  $("f_rtnew").addEventListener("change", updRouter);
   function checkFailed(msg) {
     checking = false; $("checkWait").hidden = true; $("checkBtn").hidden = false;
     if (msg) return err(msg);
@@ -693,24 +737,29 @@
     var offerEl = document.querySelector('input[name="offer"]:checked');
     if (!isMove() && needAddr() && chk && (chk.offers || []).length && chk.available !== false && !offerEl) return err("اختار السرعة اللي بدك ياها.", $("offers"));
     if (isMove() && chk && chk.move && chk.move.ok && chk.move.iban && !files.dek) return err("حوّل المبلغ وارفع وصل الدفع لنقدر نرفع طلب النقل.", $("dropDek"));
-    if (!isCancel()) {
-      if (!$("f_id").value) return err("اختار نوع الهوية.", $("f_id"));
-      if (isRenew() && !files.kim) return err("للتجديد لازم صورة الهوية، ارفعها لو سمحت.", $("dropKim"));
-      if ((files.kim || isRenew()) && idTwoSides() && !files.kimb) return err("ارفع كمان الوجه الخلفي للهوية.", $("dropKimB"));
+    var must = isRenew() || isCancel();
+    if (isCancel()) {
+      if (!/^\d{11}$/.test(idNo())) return err("اكتب رقم الهوية (11 رقم).", $("f_idno"));
+      if (!$("f_birth").value) return err("اكتب تاريخ الميلاد.", $("f_birth"));
     }
+    if (!$("f_id").value) return err("اختار نوع الهوية.", $("f_id"));
+    if (must && !files.kim) return err("لازم صورة الهوية، ارفعها لو سمحت.", $("dropKim"));
+    if ((files.kim || must) && idTwoSides() && !files.kimb) return err("ارفع كمان الوجه الخلفي للهوية.", $("dropKimB"));
     if (!$("f_ok").checked) return err("لازم توافق على استخدام معلوماتك لطلبك.");
     var fd = new FormData();
     fd.append("type", type()); fd.append("name", $("f_name").value.trim()); fd.append("phone", ph);
     var cn = isCancel();
-    fd.append("id_type", cn ? "" : $("f_id").value); fd.append("note", $("f_note").value.trim());
+    fd.append("id_type", $("f_id").value); fd.append("note", $("f_note").value.trim());
+    if (cn) { fd.append("id_no", idNo()); fd.append("birth_date", $("f_birth").value); }
     fd.append("consent", "1"); fd.append("hp", $("f_hp").value);
     if (mode() === "list" && !cn) LV.forEach(function (k) { fd.append(k, addrText(k)); });
     else LV.forEach(function (k) { fd.append(k, ""); });
     if (needAddr() && chk && chk.check_id) fd.append("check_id", chk.check_id);
     if (offerEl) fd.append("offer_id", offerEl.value);
+    if (routerVal()) fd.append("router", routerVal());
     if (!cn && mode() === "bill" && files.bill && !(chk && chk.check_id)) fd.append("bill", files.bill, "bill.jpg");
-    if (!cn && files.kim) fd.append("kimlik", files.kim, "kimlik.jpg");
-    if (!cn && files.kimb && idTwoSides()) fd.append("kimlik_back", files.kimb, "kimlik_back.jpg");
+    if (files.kim) fd.append("kimlik", files.kim, "kimlik.jpg");
+    if (files.kimb && idTwoSides()) fd.append("kimlik_back", files.kimb, "kimlik_back.jpg");
     if (isMove() && files.dek) fd.append("dekont", files.dek, files.dek.type === "application/pdf" ? "dekont.pdf" : "dekont.jpg");
     var btn = $("sendBtn"); btn.disabled = true; btn.textContent = "جاري الإرسال…";
     fetch(API + "/site/order", { method: "POST", body: fd }).then(function (r) { return r.json(); }).then(function (d) {
