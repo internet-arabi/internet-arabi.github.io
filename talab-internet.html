@@ -473,7 +473,8 @@ fbq('init','1613352390835912');fbq('track','PageView');
 
         <div id="step2">
         <div id="idBox">
-          <div class="sec" id="idTitle">صورة الهوية <small id="idNeed">بتسرّع المعاملة</small></div>
+          <div class="sec" id="idTitle">صورة الهوية <small id="idNeed">لازم لنرفع طلبك</small></div>
+          <p class="movenote" id="idMust">🪪 لازم ترفع صورة الهوية، بدونها ما منقدر نرفعلك الطلب للشركة.</p>
           <p class="hint" id="idPick" style="margin:-4px 0 14px;text-align:start">اختار نوع الهوية فوق، لنقلّك شو الصور المطلوبة.</p>
           <div class="idgrid" id="idGrid" hidden>
             <label class="drop" id="dropKim"><input type="file" id="f_kim" accept="image/*">
@@ -593,7 +594,7 @@ fbq('init','1613352390835912');fbq('track','PageView');
     var cn = isCancel();
     // 2026-12-04 owner: cancel = ID number + birth date + ID photo, no address
     $("addrSec").hidden = cn; $("cancelFields").style.display = cn ? "" : "none"; $("cancelNote").hidden = !cn;
-    $("idNeed").textContent = isRenew() ? "لازم للتجديد" : cn ? "لازم للإلغاء" : "بتسرّع المعاملة";
+    $("idNeed").textContent = isRenew() ? "لازم للتجديد" : cn ? "لازم للإلغاء" : "لازم لنرفع طلبك";
     var m = mode(); $("boxList").hidden = m !== "list"; $("boxBill").hidden = m !== "bill";
     $("checkBox").hidden = !needAddr();
     $("step2").hidden = needAddr() && !chk;
@@ -869,13 +870,13 @@ fbq('init','1613352390835912');fbq('track','PageView');
     var offerEl = document.querySelector('input[name="offer"]:checked');
     if (!isMove() && needAddr() && chk && (chk.offers || []).length && chk.available !== false && !offerEl) return err("اختار السرعة اللي بدك ياها.", $("offers"));
     if (isMove() && chk && chk.move && chk.move.ok && chk.move.iban && !files.dek) return err("حوّل المبلغ وارفع وصل الدفع لنقدر نرفع طلب النقل.", $("dropDek"));
-    var must = isRenew() || isCancel();
+    var must = true;   // 2026-12-05 owner: the ID photo is required for every order type
     if (isCancel()) {
       if (!/^\d{11}$/.test(idNo())) return err("اكتب رقم الهوية (11 رقم).", $("f_idno"));
       if (!$("f_birth").value) return err("اكتب تاريخ الميلاد.", $("f_birth"));
     }
     if (!$("f_id").value) return err("اختار نوع الهوية.", $("f_id"));
-    if (must && !files.kim) return err("لازم صورة الهوية، ارفعها لو سمحت.", $("dropKim"));
+    if (must && !files.kim) return err("لازم ترفع صورة الهوية لنقدر نرفعلك الطلب 🙏", $("dropKim"));
     if ((files.kim || must) && idTwoSides() && !files.kimb) return err("ارفع كمان الوجه الخلفي للهوية.", $("dropKimB"));
     if (!$("f_ok").checked) return err("لازم توافق على استخدام معلوماتك لطلبك.");
     var fd = new FormData();
