@@ -377,7 +377,7 @@ fbq('init','1613352390835912');fbq('track','PageView');
             <small class="phint">📲 منحكيك عالواتساب على هالرقم بخصوص طلبك</small>
           </label>
           <label id="idTypeWrap">نوع الهوية
-            <select id="f_id"><option value="">اختار</option><option>كملك</option><option>إقامة</option><option>كملك تركي (جنسية)</option><option>إذن عمل</option></select>
+            <select id="f_id"><option value="">اختار</option><option>كملك</option><option>إقامة</option><option value="جنسية">هوية تركية (جنسية)</option><option>إذن عمل</option></select>
           </label>
         </div>
         <div class="grid2" id="cancelFields" style="display:none">
@@ -474,7 +474,7 @@ fbq('init','1613352390835912');fbq('track','PageView');
         <div id="step2">
         <div id="idBox">
           <div class="sec" id="idTitle">صورة الهوية <small id="idNeed">لازم لنرفع طلبك</small></div>
-          <p class="movenote" id="idMust">🪪 لازم ترفع صورة الهوية من الوجهين (قدام وورا)، بدونها ما منقدر نرفعلك الطلب للشركة.</p>
+          <p class="movenote" id="idMust">🪪 لازم ترفع صورة الهوية، بدونها ما منقدر نرفعلك الطلب للشركة.</p>
           <p class="hint" id="idPick" style="margin:-4px 0 14px;text-align:start">اختار نوع الهوية فوق، لنقلّك شو الصور المطلوبة.</p>
           <div class="idgrid" id="idGrid" hidden>
             <label class="drop" id="dropKim"><input type="file" id="f_kim" accept="image/*">
@@ -604,13 +604,17 @@ fbq('init','1613352390835912');fbq('track','PageView');
   }
   function isMove() { return type() === "نقل الانترنت لبيت جديد"; }
   // ID photos: كملك = front only; إقامة / كملك تركي / إذن عمل = front + back
-  function idTwoSides() { var v = $("f_id").value; return !!v && !/باسبور|جواز|pasaport|passport/i.test(v); }   // 2026-12-06 owner: both sides, kimlik too
+  function idTwoSides() { var v = $("f_id").value; return !!v && v !== "كملك"; }   // 2026-12-06 owner: كملك front only, the rest both sides
+  var ID_NAME = { "كملك": "الكملك", "إقامة": "الإقامة", "جنسية": "الهوية التركية", "إذن عمل": "إذن العمل" };
   function updId() {
     var v = $("f_id").value;
     $("idPick").hidden = !!v; $("idGrid").hidden = !v;
     $("dropKimB").hidden = !idTwoSides(); $("idGrid").classList.toggle("one", !idTwoSides());
     $("dropKim").querySelector("span").textContent = files.kim ? "✅ تمام، اضغط لتغيّر الصورة" : (idTwoSides() ? "🪪 الوجه الأمامي" : "🪪 صورة الكملك");
-    $("idTitle").firstChild.textContent = v ? "صورة " + v.replace(" (جنسية)", "") + " " : "صورة الهوية ";
+    $("idTitle").firstChild.textContent = v ? "صورة " + (ID_NAME[v] || v) + " " : "صورة الهوية ";
+    $("idMust").textContent = !v ? "🪪 لازم ترفع صورة الهوية، بدونها ما منقدر نرفعلك الطلب للشركة."
+      : idTwoSides() ? "🪪 لازم ترفع صورة " + (ID_NAME[v] || "الهوية") + " من الوجهين (قدام وورا)، بدونها ما منقدر نرفعلك الطلب للشركة."
+      : "🪪 لازم ترفع صورة الكملك (الوجه الأمامي)، بدونها ما منقدر نرفعلك الطلب للشركة.";
   }
   $("f_id").addEventListener("change", function () { $("f_id").classList.remove("bad"); updId(); });
   function resetCheck() {
