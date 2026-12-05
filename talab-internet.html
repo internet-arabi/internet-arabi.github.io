@@ -792,7 +792,7 @@ fbq('init','1613352390835912');fbq('track','PageView');
     var tn = !!(chk && chk.nc_turknet);   // TurkNet own infra: fee stays, no VDSL router line
     var ncTxt = "💰 بدون عقد في أجور 1500 ليرة. ابعت طلبك، ومنحكيك عالواتساب ومنشرحلك كل التفاصيل.";
     if (nc && chk && chk.nc_note) ncTxt += "\n" + chk.nc_note;
-    else if (nc && !tn && chk && (chk.notes || []).length) ncTxt += "\n📡 لازم يكون عندك راوتر: خطك VDSL، وبدون عقد ما بيجي راوتر معو.";
+    else if (nc && !tn && chk && (chk.notes || []).length) ncTxt += "\nلازم يكون عندك راوتر: خطك VDSL، وبدون عقد ما بيجي راوتر معو.";
     $("fixedNote").textContent = nc ? ncTxt : "📌 فاتورتك ثابتة طول مدة العقد";
     $("fixedNote").style.whiteSpace = "pre-line";
     $("fixedNote").hidden = !offers.length;
