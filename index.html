@@ -224,6 +224,14 @@
   .checkbox input::placeholder{color:#5d7298}
   .checkbox input:focus,.checkbox select:focus{border-color:#22c3ee;box-shadow:0 0 0 4px rgba(34,195,238,.18)}
   .checkbox .bad{border-color:#ff5d6c!important}
+  details.fold{border:1px solid rgba(255,255,255,.1);border-radius:18px;margin-bottom:12px;padding:0 18px;background:rgba(255,255,255,.03);scroll-margin-top:80px}
+  details.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+  details.fold>summary::-webkit-details-marker{display:none}
+  details.fold>summary::after{content:"+";font-size:28px;line-height:1;color:#3fb8ff;flex:none}
+  details.fold[open]>summary::after{content:"\2212"}
+  details.fold>summary h2{font-size:19px;margin:0;line-height:1.5}
+  details.fold>summary .kicker{display:none}
+  .fold-body{padding-bottom:18px}
 </style>
 <!-- Meta Pixel -->
 <script>
@@ -319,64 +327,8 @@ fbq('init','1613352390835912');fbq('track','PageView');
     </div>
   </section>
 
-  <section id="services">
-    <div class="wrap">
-      <div class="head reveal">
-        <div class="kicker">خدماتنا</div>
-        <h2>كل شي بيخص انترنت البيت، بمكان واحد</h2>
-        <p class="sub">اختار شو بدك، ومنكمّل معك عالواتساب.</p>
-      </div>
-      <div class="cards">
-        <article class="card reveal">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 17h.01M10 17h.01"/><path d="M8.5 9.5a5 5 0 0 1 7 0"/><path d="M5.5 6.5a9 9 0 0 1 13 0"/></svg></div>
-          <h3>اشتراك انترنت جديد</h3>
-          <p>منشيّك عنوانك، منقلّك أعلى سرعة بتوصلك، ومنعملّك الاشتراك وانت ببيتك.</p>
-          <a class="more" href="/talab-internet?t=new">اطلب اشتراك <svg><use href="#arrow"/></svg></a>
-        </article>
-        <article class="card reveal">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9"/><path d="M9.5 15h5M12.5 13l2 2-2 2"/></svg></div>
-          <h3>نقل الانترنت لبيتك الجديد</h3>
-          <p>غيّرت بيتك؟ منشيّك إذا الانترنت بيوصل للعنوان الجديد، ومنرتّبلك النقل من أوله لآخره.</p>
-          <a class="more" href="/talab-internet?t=move">اطلب نقل <svg><use href="#arrow"/></svg></a>
-        </article>
-        <article class="card reveal">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m10 12 4 4M14 12l-4 4"/></svg></div>
-          <h3>إلغاء الاشتراك</h3>
-          <p>بدك تلغي؟ منقلّك شو لازم تجهّز، ومنمشي معك خطوة خطوة لحتى يخلص.</p>
-          <a class="more" href="/talab-internet?t=cancel">اطلب إلغاء <svg><use href="#arrow"/></svg></a>
-        </article>
-      </div>
-    </div>
-  </section>
 
-  <section style="padding-top:0">
-    <div class="wrap">
-      <div class="head reveal">
-        <div class="kicker">كيف منشتغل</div>
-        <h2>تلات خطوات بس</h2>
-      </div>
-      <div class="steps">
-        <div class="step reveal"><h3>قدّم طلبك أونلاين</h3><p>اختار عنوانك أو ارفع صورة فاتورة، بدقيقة.</p></div>
-        <div class="step reveal"><h3>اختار عرضك</h3><p>بتشوف السرعات والأسعار اللي بتوصل لبيتك، وبتختار اللي بدك ياه.</p></div>
-        <div class="step reveal"><h3>منخلّص المعاملة</h3><p>منكمّل الاشتراك أو النقل أو الإلغاء، وانت ببيتك.</p></div>
-      </div>
-    </div>
-  </section>
 
-  <section style="padding-top:0">
-    <div class="wrap">
-      <div class="head reveal">
-        <div class="kicker">ليش تختارنا</div>
-        <h2>خدمة واضحة، وبلغتك</h2>
-      </div>
-      <div class="why">
-        <div class="reveal"><svg><use href="#check"/></svg><p><b>منحكي عربي</b><span>منفهم عليك ومنشرحلك كلشي بالتفصيل.</span></p></div>
-        <div class="reveal"><svg><use href="#check"/></svg><p><b>فحص قبل الاشتراك</b><span>بتعرف السرعة الحقيقية قبل ما تلتزم بشي.</span></p></div>
-        <div class="reveal"><svg><use href="#check"/></svg><p><b>بدون مشاوير</b><span>كل المعاملة أونلاين، من البيت.</span></p></div>
-        <div class="reveal"><svg><use href="#check"/></svg><p><b>متابعة لآخر خطوة</b><span>منضل معك عالواتساب لحتى يشتغل الانترنت.</span></p></div>
-      </div>
-    </div>
-  </section>
 
   <section style="padding-top:0" id="faq">
     <div class="wrap">
@@ -394,17 +346,62 @@ fbq('init','1613352390835912');fbq('track','PageView');
     </div>
   </section>
 
-  <section style="padding-top:0" id="guides">
+  <section style="padding-top:0" id="more">
     <div class="wrap">
-      <div class="head reveal">
-        <div class="kicker">دليلك</div>
-        <h2>كل شي لازم تعرفو عن انترنت البيت</h2>
+      <details class="fold" id="services"><summary><span class="kicker">خدماتنا</span><h2>كل شي بيخص انترنت البيت، بمكان واحد</h2></summary>
+        <div class="fold-body">
+      <p class="sub">اختار شو بدك، ومنكمّل معك عالواتساب.</p>
+      <div class="cards">
+        <article class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 17h.01M10 17h.01"/><path d="M8.5 9.5a5 5 0 0 1 7 0"/><path d="M5.5 6.5a9 9 0 0 1 13 0"/></svg></div>
+          <h3>اشتراك انترنت جديد</h3>
+          <p>منشيّك عنوانك، منقلّك أعلى سرعة بتوصلك، ومنعملّك الاشتراك وانت ببيتك.</p>
+          <a class="more" href="/talab-internet?t=new">اطلب اشتراك <svg><use href="#arrow"/></svg></a>
+        </article>
+        <article class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9"/><path d="M9.5 15h5M12.5 13l2 2-2 2"/></svg></div>
+          <h3>نقل الانترنت لبيتك الجديد</h3>
+          <p>غيّرت بيتك؟ منشيّك إذا الانترنت بيوصل للعنوان الجديد، ومنرتّبلك النقل من أوله لآخره.</p>
+          <a class="more" href="/talab-internet?t=move">اطلب نقل <svg><use href="#arrow"/></svg></a>
+        </article>
+        <article class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m10 12 4 4M14 12l-4 4"/></svg></div>
+          <h3>إلغاء الاشتراك</h3>
+          <p>بدك تلغي؟ منقلّك شو لازم تجهّز، ومنمشي معك خطوة خطوة لحتى يخلص.</p>
+          <a class="more" href="/talab-internet?t=cancel">اطلب إلغاء <svg><use href="#arrow"/></svg></a>
+        </article>
       </div>
-      <div class="guides reveal">
+        </div>
+      </details>
+      <details class="fold"><summary><span class="kicker">كيف منشتغل</span><h2>تلات خطوات بس</h2></summary>
+        <div class="fold-body">
+      <div class="steps">
+        <div class="step"><h3>قدّم طلبك أونلاين</h3><p>اختار عنوانك أو ارفع صورة فاتورة، بدقيقة.</p></div>
+        <div class="step"><h3>اختار عرضك</h3><p>بتشوف السرعات والأسعار اللي بتوصل لبيتك، وبتختار اللي بدك ياه.</p></div>
+        <div class="step"><h3>منخلّص المعاملة</h3><p>منكمّل الاشتراك أو النقل أو الإلغاء، وانت ببيتك.</p></div>
+      </div>
+        </div>
+      </details>
+      <details class="fold"><summary><span class="kicker">ليش تختارنا</span><h2>خدمة واضحة، وبلغتك</h2></summary>
+        <div class="fold-body">
+      <div class="why">
+        <div class="reveal"><svg><use href="#check"/></svg><p><b>منحكي عربي</b><span>منفهم عليك ومنشرحلك كلشي بالتفصيل.</span></p></div>
+        <div class="reveal"><svg><use href="#check"/></svg><p><b>فحص قبل الاشتراك</b><span>بتعرف السرعة الحقيقية قبل ما تلتزم بشي.</span></p></div>
+        <div class="reveal"><svg><use href="#check"/></svg><p><b>بدون مشاوير</b><span>كل المعاملة أونلاين، من البيت.</span></p></div>
+        <div class="reveal"><svg><use href="#check"/></svg><p><b>متابعة لآخر خطوة</b><span>منضل معك عالواتساب لحتى يشتغل الانترنت.</span></p></div>
+      </div>
+        </div>
+      </details>
+      <details class="fold" id="guides"><summary><span class="kicker">دليلك</span><h2>كل شي لازم تعرفو عن انترنت البيت</h2></summary>
+        <div class="fold-body">
+      <div class="guides">
         <a href="/talab-internet">طلب تركيب انترنت أونلاين</a><a href="/urud-turk-telekom">عروض ترك تيليكوم</a><a href="/fiber-internet">انترنت فايبر أو VDSL</a><a href="/internet-lil-ajanib">انترنت للسوريين والأجانب</a><a href="/mustalahat-internet">كلمات الانترنت بالتركي</a><a href="/tarkib-internet">تركيب انترنت بالعربي</a><a href="/internet-turk-telekom">اشتراك انترنت ترك تيليكوم</a><a href="/naql-internet">نقل الانترنت لبيت جديد</a><a href="/ilgha-internet">إلغاء اشتراك الانترنت</a><a href="/internet-bidun-aqd">انترنت بدون عقد</a><a href="/awraq-ishtirak">الأوراق المطلوبة للاشتراك</a><a href="/tajdid-aqd">تجديد عقد الانترنت</a><a href="/internet-daif">النت ضعيف أو بيفصل</a><a href="/fatura-internet">فاتورة الانترنت عالية أو مكررة</a><a href="/tahwil-ism">نقل الاشتراك لاسم شخص تاني</a><a href="/kalimet-sir-wifi">تغيير كلمة سر الواي فاي</a>
       </div>
+        </div>
+      </details>
     </div>
   </section>
+
 
   <div class="final">
     <div class="wrap">
